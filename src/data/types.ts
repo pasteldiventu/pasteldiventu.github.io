@@ -61,6 +61,7 @@ export interface Content {
     play: string
     eject: string
     hint: string
+    hintTouch: string
     menu: string
     discs: string
     textVersion: string
@@ -82,7 +83,8 @@ export interface Content {
     skills: {
       kicker: string
       title: string
-      cards: { name: string; tier: Tier }[]
+      /** dica de tocar na carta pra ampliar */
+      hint: string
       tiers: Record<Tier, string>
       legend: string
     }

@@ -16,7 +16,7 @@ const ORDER: SectionId[] = ['recruiter', 'about', 'experience', 'projects', 'ski
     <AppHeader text-page />
     <main class="text-main">
       <h1>{{ content.meta.title }}</h1>
-      <SectionBody v-for="id in ORDER" :id="id" :key="id" />
+      <SectionBody v-for="id in ORDER" :id="id" :key="id" plain />
     </main>
   </div>
 </template>

@@ -228,16 +228,7 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
 .cart b, .link b { display: block; }
 .cart small, .link small { display: block; font-size: 14px; color: var(--dim); }
 .cart .go { color: var(--acc); }
-.cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
-.tcg { border-radius: 10px; padding: 8px; background: #2a2148; border: 3px solid #6d6290; aspect-ratio: 5/7; display: flex; flex-direction: column; transition: transform .25s var(--ease); }
-.tcg:hover { transform: translateY(-4px) rotate(-1.5deg); }
-.tcg .art { flex: 1; border-radius: 6px; margin: 6px 0; display: grid; place-items: center; font: 900 24px Rubik; background: linear-gradient(135deg, #3a2f66, #1c1636); }
-.tcg b { font-size: 13px; line-height: 1.2; }
-.tcg small { font: 17px/1 VT323, monospace; color: var(--dim); }
-.tcg.prod { border-color: #ffd34d; background: linear-gradient(135deg, #3b2a63, #1d3b4a 50%, #4a2a55); }
-.tcg.prod .art { background: linear-gradient(135deg, #ff5fd2, #ffd34d, #39ff14, #3bc8ff); background-size: 200% 200%; color: #1a1030; animation: holo 4s ease-in-out infinite; }
 @keyframes holo { 50% { background-position: 100% 100%; } }
-.tcg.work { border-color: #8fb4ff; }
 .legend { font-size: 14px; color: var(--dim); margin-top: 12px; }
 .link { display: block; padding: 12px 16px; border-radius: 10px; background: #ffffff0d; margin-bottom: 8px; text-decoration: none; color: var(--ink); border: 1.5px solid #ffffff1f; }
 .link:hover { border-color: var(--acc); }
@@ -304,3 +295,133 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
   .np:has(.sp-wrap:not([style*="none"])) { display: block; position: fixed; left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); width: auto; z-index: 36; }
   .np:has(.sp-wrap:not([style*="none"])) :is(.np-t, .np-g) { display: none; }
 }
+
+/* ============ cartas de skill estilo Magic ============ */
+.mtg-c { container-type: inline-size; width: 100%; }
+.deck { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 12px; }
+.deck-card { display: block; width: 100%; padding: 0; border: 0; background: none; border-radius: 5%; transition: transform .25s var(--ease), filter .25s; }
+.deck-card:hover, .deck-card:focus-visible { transform: translateY(-6px) rotate(-1.5deg); filter: drop-shadow(0 10px 14px #000a); }
+
+.mtg {
+  --f1: #efe8d2; --f2: #cfc3a0; --bar: #fbf7ea; --box: #f7f2e4; --foot: #000a;
+  --sky1: #fdf6d8; --sky2: #e9d9a6; --sun: #fff; --ground: #b9a77a;
+  position: relative; aspect-ratio: 63 / 88; width: 100%;
+  border-radius: 4.6cqi; background: #0d0d0f; padding: 3.2cqi; text-align: left; color: #141210;
+  box-shadow: 0 4px 10px #0007;
+}
+.c-U { --f1: #2a86d1; --f2: #0f4f8f; --bar: #d3e6f4; --box: #dceaf5; --foot: #fffc; --sky1: #1a3f7a; --sky2: #4fa3e0; --sun: #e8f6ff; --ground: #0f3a66; }
+.c-B { --f1: #3a3633; --f2: #141212; --bar: #cfc6be; --box: #e7d8c0; --foot: #fffc; --sky1: #120e14; --sky2: #4a3a52; --sun: #b8f0ff; --ground: #1d1a1a; }
+.c-R { --f1: #d9573a; --f2: #8f2a19; --bar: #f3d3c4; --box: #f5e2d6; --foot: #fffc; --sky1: #3a0d08; --sky2: #f08a3a; --sun: #ffe0a0; --ground: #5a1a10; }
+.c-G { --f1: #3a8a52; --f2: #1d5530; --bar: #d5e6cc; --box: #e0ebd9; --foot: #fffc; --sky1: #16301c; --sky2: #7fb86a; --sun: #f4ffd0; --ground: #24461f; }
+.c-A { --f1: #aab3ba; --f2: #6e777f; --bar: #e2e6e9; --box: #e8ebed; --sky1: #2a3036; --sky2: #8a96a0; --sun: #e8f0f6; --ground: #3a4046; }
+.c-M { --f1: #e0b456; --f2: #a87b25; --bar: #f5e6bd; --box: #f6edd2; --sky1: #3a2a10; --sky2: #e8c070; --sun: #fff6d0; --ground: #6a4a18; }
+
+.mtg-frame {
+  position: relative; height: 100%; display: flex; flex-direction: column; gap: 1.5cqi;
+  padding: 2.6cqi 2.6cqi 1.4cqi; border-radius: 2.6cqi;
+  background:
+    radial-gradient(circle at 20% 15%, #ffffff26, transparent 40%),
+    repeating-linear-gradient(135deg, #ffffff0a 0 1.2cqi, #0000000a 1.2cqi 2.4cqi),
+    linear-gradient(160deg, var(--f1), var(--f2));
+  box-shadow: inset 0 0 0 .5cqi #0003;
+}
+.mtg-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 2cqi;
+  padding: 1.1cqi 2.4cqi; border-radius: 3cqi / 50%;
+  background: linear-gradient(var(--bar), color-mix(in srgb, var(--bar) 82%, #000));
+  box-shadow: 0 .6cqi 0 #0006, inset 0 .4cqi 0 #fff9, inset 0 0 0 .3cqi #0003;
+}
+.mtg-name { font: 400 6.4cqi/1.15 "DM Serif Display", Georgia, serif; }
+.mtg-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtg-cost { display: flex; gap: .8cqi; flex: none; }
+.pip { width: 6cqi; height: 6cqi; border-radius: 50%; display: grid; place-items: center; font: 700 4.2cqi/1 Rubik, sans-serif; font-style: normal; box-shadow: .2cqi .5cqi 0 #000b; }
+.pip:not(.p-n)::after { content: ""; width: 2.6cqi; height: 2.6cqi; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 .4cqi color-mix(in srgb, var(--pc) 40%, transparent); }
+.p-n { background: #cbc2bf; }
+.p-W { background: #f8f3d6; --pc: #c9a227; }
+.p-U { background: #a9d4f0; --pc: #1f6fb5; }
+.p-B { background: #b5aca7; --pc: #221d1d; }
+.p-R { background: #f2a58c; --pc: #b8321a; }
+.p-G { background: #9ad3a5; --pc: #1d6b33; }
+.mtg-art {
+  flex: 0 0 44%; position: relative; display: grid; place-items: center; overflow: hidden;
+  border: .7cqi solid #0007; box-shadow: 0 0 0 .3cqi #fff5;
+  background:
+    radial-gradient(circle at 74% 28%, var(--sun) 0 7%, color-mix(in srgb, var(--sun) 35%, transparent) 9%, transparent 26%),
+    radial-gradient(120% 60% at 15% 108%, var(--ground) 0 48%, transparent 49%),
+    radial-gradient(110% 55% at 90% 112%, color-mix(in srgb, var(--ground) 75%, #000) 0 48%, transparent 49%),
+    linear-gradient(180deg, var(--sky1), var(--sky2));
+}
+.mtg-mono { font: 400 23cqi/1 "DM Serif Display", Georgia, serif; color: #fff; text-shadow: 0 1cqi 0 #0006, 0 0 6cqi var(--sun); letter-spacing: -.02em; }
+.mtg-type { font: 600 5cqi/1.15 Georgia, serif; }
+.mtg-type span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtg-set { flex: none; width: 7cqi; height: 5cqi; fill: none; stroke: #141210; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.r-work .mtg-set { stroke: #c9962a; filter: drop-shadow(0 0 .3cqi #000); }
+.r-prod .mtg-set { stroke: #ff6a1a; filter: drop-shadow(0 0 .3cqi #000); }
+.mtg-box {
+  flex: 1; overflow: hidden; padding: 2.4cqi 3cqi 3cqi; border-radius: 1cqi;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--box) 100%, #fff), var(--box));
+  box-shadow: inset .5cqi .5cqi 0 #0002, 0 0 0 .4cqi #0004;
+  font: 5.3cqi/1.28 Georgia, "Times New Roman", serif;
+}
+.mtg-box p { margin: 0; color: #141210; }
+.mtg-box hr { border: 0; border-top: .3cqi solid #0003; margin: 2cqi 8cqi; }
+.mtg-flavor { font-style: italic; }
+.mtg-foot { display: flex; justify-content: space-between; padding: 0 1cqi; font: 3.4cqi/1 Rubik, sans-serif; color: var(--foot); }
+.mtg-pt {
+  position: absolute; right: 2.2cqi; bottom: 4.2cqi; padding: .9cqi 3cqi; border-radius: 1.6cqi;
+  background: linear-gradient(var(--bar), color-mix(in srgb, var(--bar) 80%, #000));
+  border: .5cqi solid #0006; font: 700 6.2cqi/1 Rubik, sans-serif; box-shadow: 0 .5cqi 0 #0006;
+}
+.mtg-foil {
+  position: absolute; inset: 3.2cqi; border-radius: 2.6cqi; pointer-events: none; mix-blend-mode: color-dodge; opacity: .38;
+  background: linear-gradient(115deg, transparent 20%, #ff5fd266 35%, #ffd34d66 45%, #39ff1466 55%, #3bc8ff66 65%, transparent 80%);
+  background-size: 250% 250%; animation: holo 5s ease-in-out infinite;
+}
+
+/* carta ampliada */
+.inspect {
+  position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3vw, 28px);
+  padding: 64px 12px 24px; background: #05030cdd; backdrop-filter: blur(4px); perspective: 1200px;
+}
+.inspect-card {
+  position: relative; width: min(380px, 74vw, calc((100svh - 110px) * .716));
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .12s ease-out; transform-style: preserve-3d;
+}
+.inspect-card .mtg { box-shadow: 0 30px 60px #000c; }
+.inspect-glare { position: absolute; inset: 0; border-radius: 4.6%; pointer-events: none; mix-blend-mode: soft-light; background: radial-gradient(circle at var(--gx, 50%) var(--gy, 30%), #ffffffa0, transparent 55%); }
+.inspect-nav { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #ffffff40; background: #ffffff14; font-size: 28px; line-height: 1; }
+.inspect-x { position: fixed; top: 14px; right: 14px; color: #fff; }
+.inspect-enter-active, .inspect-leave-active { transition: opacity .3s; }
+.inspect-enter-active .inspect-card { transition: transform .45s var(--ease); }
+.inspect-enter-from, .inspect-leave-to { opacity: 0; }
+.inspect-enter-from .inspect-card { transform: translateY(60px) scale(.6) rotateY(-35deg); }
+.flip-enter-active, .flip-leave-active { transition: opacity .16s, transform .16s; }
+.flip-enter-from { opacity: 0; transform: rotateY(-60deg); }
+.flip-leave-to { opacity: 0; transform: rotateY(60deg); }
+@media (max-width: 760px) {
+  .deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .inspect { flex-wrap: wrap; align-content: center; }
+  .inspect-card { width: min(88vw, calc((100svh - 160px) * .716)); order: -1; flex-basis: 100%; display: flex; justify-content: center; }
+  .inspect-card { flex-basis: auto; }
+}
+
+/* ============ celular ============ */
+.h-touch { display: none; }
+@media (pointer: coarse) { .h-touch { display: inline; } .h-mouse { display: none; } }
+@media (max-width: 760px) {
+  .top { padding: 8px 12px 4px; gap: 6px 10px; }
+  .brand-name { font-size: 19px; }
+  .brand-role { font-size: 17px; }
+  .top-links { width: 100%; gap: 6px; }
+  .top-links .pill { min-height: 38px; padding: 0 12px; font-size: 14px; }
+  .top-links .pill.solid { margin-left: auto; }
+  .stage { padding: 0; }
+  .menu { padding-top: 6px; }
+  /* o player do Spotify vira uma faixa acima da barra: abre espaço pra ele no fim da página */
+  html:has(.sp-wrap:not([style*="none"])) .home { padding-bottom: calc(var(--bar) + 104px); }
+}
+
+/* skills na versão em texto: lista simples por nível */
+.skill-list { margin: 0; display: grid; gap: 14px; }
+.skill-list dt { font-weight: 700; color: var(--acc); }
+.skill-list dd { margin: 2px 0 0; font-size: 17px; line-height: 1.6; }

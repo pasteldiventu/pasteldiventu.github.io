@@ -2,12 +2,18 @@
 import { computed } from 'vue'
 import type { SectionId } from '@/data/types'
 import { useContent } from '@/composables/useContent'
+import { CARDS } from '@/data/cards'
+import type { Tier } from '@/data/types'
+import SkillDeck from './SkillDeck.vue'
 
 /** Conteúdo de uma seção. Usado na gaveta do quarto e na versão em texto. */
-const p = defineProps<{ id: SectionId }>()
+/* plain: versão em texto, sem cartas nem enfeites */
+const p = defineProps<{ id: SectionId; plain?: boolean }>()
 const content = useContent()
 const s = computed(() => content.value.sections)
 const GH = 'https://github.com/pasteldiventu/'
+const TIERS: Tier[] = ['prod', 'work', 'personal']
+const byTier = (t: Tier) => CARDS.filter((c) => c.tier === t).map((c) => c.name).join(', ')
 </script>
 
 <template>
@@ -42,16 +48,15 @@ const GH = 'https://github.com/pasteldiventu/'
     </template>
 
     <template v-else-if="id === 'skills'">
-      <p class="k">{{ s.skills.kicker }}</p>
+      <p v-if="!plain" class="k">{{ s.skills.kicker }}</p>
       <h2>{{ s.skills.title }}</h2>
-      <ul class="cards">
-        <li v-for="c in s.skills.cards" :key="c.name" class="tcg" :class="c.tier">
-          <b>{{ c.name }}</b>
-          <span class="art" aria-hidden="true">{{ c.name.split(/[ ·]/)[0].slice(0, 2).toUpperCase() }}</span>
-          <small>{{ s.skills.tiers[c.tier] }}</small>
-        </li>
-      </ul>
-      <p class="legend">{{ s.skills.legend }}</p>
+      <dl v-if="plain" class="skill-list">
+        <div v-for="t in TIERS" :key="t">
+          <dt>{{ s.skills.tiers[t] }}</dt>
+          <dd>{{ byTier(t) }}</dd>
+        </div>
+      </dl>
+      <SkillDeck v-else />
     </template>
 
     <template v-else-if="id === 'education'">

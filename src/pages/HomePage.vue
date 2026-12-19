@@ -69,7 +69,7 @@ function hover(obj: ObjectId | null) {
     <main>
       <h1 class="sr-only">{{ content.meta.title }}</h1>
       <Room ref="room" :reduced-motion="reduced" @open="open" />
-      <p class="hint">{{ content.ui.hint }}</p>
+      <p class="hint"><span class="h-mouse">{{ content.ui.hint }}</span><span class="h-touch">{{ content.ui.hintTouch }}</span></p>
       <SectionMenu @open="open" @hover="hover" />
     </main>
     <SectionDrawer :section="stage.section" @close="close" />
