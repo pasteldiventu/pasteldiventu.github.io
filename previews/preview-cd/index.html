@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Toca-CD — preview do portfólio</title>
+<meta name="claude:search" content="Protótipo de portfólio de desenvolvedor como um discman: cada CD na estante é uma seção com sua própria música e visual. Escolher um CD abre a tampa, troca o disco com animação e som, e muda as cores, a fonte e o conteúdo do site, apresentado como o encarte do disco.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Metal+Mania&family=Orbitron:wght@700;900&family=Bebas+Neue&family=Press+Start+2P&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#111114;--bg2:#1c1c22;--fg:#f2f2f5;--dim:#a9a9b6;--acc:#ffffff;--acc2:#888;--tf:Inter,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background-color 1.2s,color 1.2s}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(60% 50% at 30% 30%,var(--acc) 0,transparent 70%),radial-gradient(50% 50% at 80% 80%,var(--acc2) 0,transparent 70%);opacity:.14;transition:opacity 1.2s;animation:breathe 6s ease-in-out infinite}
+@keyframes breathe{50%{opacity:.22}}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+header{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px clamp(14px,3vw,32px);position:relative}
+header .nm{margin-right:auto;font-weight:800;font-size:18px}
+header .nm span{color:var(--dim);font-weight:400}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--fg) 30%,transparent);background:none}
+.btn.g{background:var(--acc);color:var(--bg);border-color:var(--acc);font-weight:600}
+
+.deck{position:relative;max-width:1240px;margin:0 auto;padding:10px clamp(14px,3vw,32px) 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+/* discman */
+.player{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto;border-radius:50%;background:radial-gradient(circle at 35% 30%,#5b5b66,#2a2a31 60%,#18181d);box-shadow:0 30px 60px #0008,inset 0 2px 0 #ffffff30,0 0 0 10px #22222a,0 0 0 12px #000;perspective:900px}
+.well{position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle,#0c0c10 0 14%,#1a1a20 15% 60%,#101014 61%);box-shadow:inset 0 6px 20px #000c}
+.spindle{position:absolute;left:50%;top:50%;width:9%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#aaa,#555);z-index:3}
+.disc{position:absolute;inset:11%;border-radius:50%;opacity:0;z-index:2}
+.disc.spin{animation:spin 1.6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lid{position:absolute;inset:4%;border-radius:50%;transform-origin:50% 0%;transition:transform .55s cubic-bezier(.3,.7,.2,1);z-index:4;background:radial-gradient(circle,transparent 0 30%,#ffffff10 31% 33%,transparent 34%),conic-gradient(from 200deg,#ffffff18,#ffffff05,#ffffff22,#ffffff05,#ffffff18);border:2px solid #ffffff22;backdrop-filter:brightness(1.1)}
+.lid.open{transform:rotateX(-118deg)}
+.lid::after{content:"ESD PROTECTION · 40 SEC";position:absolute;bottom:12%;left:0;right:0;text-align:center;font:600 10px Inter;letter-spacing:.1em;color:#ffffff55}
+.lcd{position:absolute;left:50%;bottom:-2px;transform:translate(-50%,50%);background:#9db08a;color:#20301a;font:700 12px/1 "Press Start 2P",monospace;padding:10px 14px;border-radius:6px;box-shadow:inset 0 2px 4px #0005,0 0 0 4px #22222a;white-space:nowrap;z-index:6;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+.ctrl{position:absolute;right:-2%;top:14%;display:flex;flex-direction:column;gap:8px;z-index:6}
+.ctrl button{width:44px;height:44px;border-radius:50%;border:0;background:#2b2b33;color:#ddd;box-shadow:0 3px 0 #0008}
+/* estante */
+.shelf h2{font:800 clamp(28px,3.6vw,40px)/1.05 var(--tf);margin:0 0 6px;transition:font-family .3s}
+.shelf p.s{color:var(--dim);margin:0 0 18px}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.case{position:relative;aspect-ratio:1;border:0;padding:0;border-radius:4px;background:var(--art);box-shadow:0 10px 24px #0007,inset 0 0 0 1px #ffffff30;text-align:left;overflow:hidden;transition:transform .25s}
+.case::before{content:"";position:absolute;left:0;top:0;bottom:0;width:9%;background:#0006;border-right:1px solid #ffffff22}
+.case::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,#ffffff35,transparent 40%)}
+.case:hover,.case:focus-visible{transform:translateY(-6px) rotate(-1.5deg)}
+.case .t{position:absolute;left:14%;right:8%;bottom:10%;font-weight:800;font-size:17px;line-height:1.1;color:#fff;text-shadow:0 2px 6px #000a}
+.case .t small{display:block;font-weight:400;font-size:13px;opacity:.85;margin-top:4px}
+.case.out .t{opacity:.35}
+.case.out::before{background:#000a}
+.case .eye{position:absolute;right:10%;top:10%;font:900 34px/1 var(--f);color:#fff}
+
+/* encarte */
+.booklet{position:relative;max-width:1240px;margin:0 auto;padding:clamp(30px,5vw,56px) clamp(14px,3vw,32px) 60px;border-top:2px dashed color-mix(in srgb,var(--fg) 25%,transparent)}
+.booklet .k{font:600 14px Inter;color:var(--acc)}
+.booklet h3{font:400 clamp(40px,6vw,72px)/1 var(--tf);margin:6px 0 22px}
+#content{transition:opacity .5s,transform .5s}
+#content.hide{opacity:0;transform:translateY(16px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.card{background:color-mix(in srgb,var(--fg) 7%,transparent);border:1px solid color-mix(in srgb,var(--fg) 16%,transparent);border-radius:12px;padding:18px}
+.card h4{margin:0 0 4px;font-size:18px}
+.card .d{color:var(--dim);font-size:14px}
+.card ul{margin:8px 0 0;padding-left:18px}
+.tracks{list-style:none;padding:0;margin:0;max-width:760px}
+.tracks li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:baseline;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--fg) 15%,transparent)}
+.tracks .n{font:700 14px "Press Start 2P",monospace;color:var(--acc);font-size:11px}
+.tracks b{display:block}
+.tracks span{color:var(--dim);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips span{padding:8px 14px;border-radius:8px;border:2px solid var(--acc);font-weight:600}
+.chips span.w{border-color:var(--acc2)}
+.chips span.f{border-color:color-mix(in srgb,var(--fg) 30%,transparent);font-weight:400}
+.lead{font-size:clamp(18px,2vw,22px);max-width:60ch}
+.empty{color:var(--dim);font-size:18px;max-width:52ch}
+.now{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px;margin-bottom:10px}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:16px}
+.eq i{width:4px;background:var(--acc);animation:eq .9s ease-in-out infinite;height:40%}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{50%{height:100%}}
+.paused .eq i{animation-play-state:paused}
+.fly{position:fixed;z-index:50;border-radius:50%;pointer-events:none}
+.note{font-size:13px;color:var(--dim);margin-top:40px}
+dialog{max-width:560px;width:calc(100% - 32px);background:var(--bg2);color:var(--fg);border:2px solid var(--acc);border-radius:16px;padding:28px}
+dialog::backdrop{background:#000a}
+dialog h3{font:800 30px/1.1 Inter;margin:4px 0 12px}
+
+/* vibes */
+body[data-cd=sobre]{--bg:#0b0710;--bg2:#1a0f24;--fg:#efe6ff;--dim:#b4a3cc;--acc:#39ff14;--acc2:#8a2be2;--tf:"Metal Mania",serif}
+body[data-cd=proj]{--bg:#120a2a;--bg2:#1f1240;--fg:#fdf0ff;--dim:#c9b3e6;--acc:#ff4fd8;--acc2:#2de2ff;--tf:Orbitron,sans-serif}
+body[data-cd=exp]{--bg:#1b1d20;--bg2:#26292d;--fg:#f1ede6;--dim:#b3ada3;--acc:#ff7a1a;--acc2:#7d8a99;--tf:"Bebas Neue",sans-serif}
+body[data-cd=skills]{--bg:#0f380f;--bg2:#1f4f1f;--fg:#e8f8c0;--dim:#9bbc0f;--acc:#c4f04a;--acc2:#8bac0f;--tf:"Press Start 2P",monospace}
+body[data-cd=skills] .booklet h3{font-size:clamp(22px,3.4vw,36px);line-height:1.4}
+body[data-cd=contato]{--bg:#f3e6d0;--bg2:#fff6e6;--fg:#3a2618;--dim:#7a5c44;--acc:#c0532a;--acc2:#e0a44a;--tf:Caveat,cursive;color-scheme:light}
+@media(max-width:820px){.deck{grid-template-columns:minmax(0,1fr)}.ctrl{right:0}}
+@media(prefers-reduced-motion:reduce){*,body::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="nm">João Pedro Oliveira <span>· dev fullstack</span></div>
+  <button class="btn" id="skip" aria-pressed="false">Pular animação</button>
+  <button class="btn g" id="rec">Modo recrutador</button>
+</header>
+
+<section class="deck">
+  <div class="player" id="player">
+    <div class="well"></div>
+    <div class="disc" id="disc"></div>
+    <div class="spindle"></div>
+    <div class="lid" id="lid"></div>
+    <div class="ctrl"><button id="pp" aria-label="Pausar ou tocar">❚❚</button><button id="ej" aria-label="Ejetar">⏏</button></div>
+    <div class="lcd" id="lcd">NO DISC</div>
+  </div>
+  <div class="shelf">
+    <h2>Escolha um CD</h2>
+    <p class="s">Cada disco é uma parte de mim, com a sua própria trilha. Ligue o som.</p>
+    <div class="cases" id="cases"></div>
+  </div>
+</section>
+
+<section class="booklet" aria-live="polite">
+  <div class="now" id="now"></div>
+  <div id="content"><p class="empty">O encarte aparece aqui quando um disco estiver tocando.</p></div>
+  <p class="note">Preview do conceito. As trilhas são loops sintetizados no navegador; na versão final entram músicas livres de direitos ou riffs de baixo gravados por mim.</p>
+</section>
+
+<dialog id="dlg"><form method="dialog"><div style="color:var(--acc);font-weight:600">Em 30 segundos</div><h3>João Pedro Oliveira</h3>
+<p>Dev fullstack em Cuiabá (UTC−4), analista fullstack na Mineral Net. Procura vagas remotas de backend ou fullstack, júnior a pleno.</p>
+<p><b>Stack:</b> Python/FastAPI, TypeScript/NestJS, PostgreSQL, Docker, Flutter, Laravel.<br><b>Destaques:</b> evento de 8.000+ pessoas, app offline-first sem perda de dados, −7 s por requisição.</p>
+<p><a href="https://www.linkedin.com/in/joao-pedro-oliveira-dev" target="_blank" rel="noopener">LinkedIn ↗</a> · <a href="https://github.com/pasteldiventu" target="_blank" rel="noopener">GitHub ↗</a></p>
+<button class="btn g">Fechar</button></form></dialog>
+
+<script>
+{
+const CDS=[
+ {id:'sobre',t:'Sobre mim',g:'nu-metal · 2003',art:'linear-gradient(135deg,#1a0a2a,#8a2be2 60%,#39ff14)',f:'"Metal Mania"',eye:'☠',disc:'#8a2be2,#39ff14,#8a2be2',
+  song:{bpm:96,dist:60,bass:[38,null,38,38,null,41,null,38,36,null,36,null,43,null,41,null],bw:'sawtooth',lead:[],kick:'x..x..x.x..x....',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.'},
+  h:()=>`<p class="lead">Sou o João Pedro, de Cuiabá. Comecei como backend e hoje sou analista fullstack: pego o projeto no planejamento e só largo quando ele está rodando no servidor.</p><div class="grid" style="margin-top:20px"><div class="card"><h4>Fora do código</h4><p class="d">Toco contrabaixo, sou fã de metal dos anos 2000 e jogo RPG de mesa.</p></div><div class="card"><h4>Estudo</h4><p class="d">Sistemas de Informação na UFMT, conclusão prevista em dez 2027. Mergulhando em arquitetura e sistemas distribuídos.</p></div><div class="card"><h4>Idiomas</h4><p class="d">Português nativo, inglês avançado.</p></div></div>`},
+ {id:'proj',t:'Projetos',g:'synthwave · 1986',art:'linear-gradient(180deg,#120a2a,#ff4fd8 55%,#ffb35a 56%,#2de2ff)',f:'Orbitron',eye:'◢',disc:'#ff4fd8,#2de2ff,#ffb35a,#ff4fd8',
+  song:{bpm:108,dist:0,bass:[33,33,45,33,33,45,33,45,31,31,43,31,29,29,41,29],bw:'square',lead:[69,null,72,null,76,null,72,null,67,null,71,null,74,null,71,null],lw:'sawtooth',kick:'x...x...x...x...',snare:'....x.......x...',hat:'..x...x...x...x.'},
+  h:()=>`<ol class="tracks">${[
+   ['divide-ai','Despesas compartilhadas · NestJS, Vue, Docker'],['aws_lambda_sextou','Bot serverless · Lambda, EventBridge, SNS'],['chip8_emulator_vascodagama','Tela estilo CHIP-8 em pixel art · Rust, SDL2'],['recomendaMusic','Motor de recomendação · C#, ASP.NET Core'],['visao_computacional_basica_bobinha','Detecção de movimento · Python, OpenCV'],['analise_carteira_investimentos','Análise de ações brasileiras · Python']
+  ].map(([n,d],i)=>`<li><span class="n">${String(i+1).padStart(2,'0')}</span><div><b>${n}</b><span>${d}</span></div><a href="https://github.com/pasteldiventu/${n}" target="_blank" rel="noopener">repo ↗</a></li>`).join('')}</ol>`},
+ {id:'exp',t:'Experiência',g:'industrial · ao vivo',art:'linear-gradient(135deg,#26292d 0 40%,#ff7a1a 40% 46%,#3a3f45 46%)',f:'"Bebas Neue"',eye:'⚙',disc:'#7d8a99,#ff7a1a,#7d8a99',
+  song:{bpm:120,dist:25,bass:[28,28,28,28,28,28,31,28,26,26,26,26,26,26,29,26],bw:'sawtooth',lead:[],kick:'x...x...x...x...',snare:'....x..x....x...',hat:'xxxxxxxxxxxxxxxx'},
+  h:()=>`<div class="grid">
+   <div class="card"><h4>Mineral Net · Backend → Analista Fullstack</h4><div class="d">out 2024 – atual</div><ul><li>Credenciamento da EXPOMINERIO, 8.000+ pessoas/ano</li><li>App de campo offline-first para geólogos</li><li>Paginação: −7 s por requisição</li><li>Fila de e-mails recuperada em ~32 min às 4h da manhã</li></ul></div>
+   <div class="card"><h4>Infocorp Empresa Júnior · Backend</h4><div class="d">out 2025 – out 2026 · voluntário</div><ul><li>APIs de documentos em Express/TS com MinIO e Knex</li></ul></div>
+   <div class="card"><h4>Pesquisa em saúde digital</h4><div class="d">2026 – atual</div><ul><li>ViSE: Laravel + Flutter para saúde escolar</li><li>Apoio à triagem de saúde mental num CAPSi</li></ul></div>
+   <div class="card"><h4>Odeon · Suporte técnico</h4><div class="d">ago – out 2024</div><ul><li>Base de conhecimento que acelerou o time</li></ul></div></div>`},
+ {id:'skills',t:'Skills',g:'chiptune · 8-bit',art:'repeating-linear-gradient(0deg,#0f380f 0 12px,#306230 12px 24px)',f:'"Press Start 2P"',eye:'▣',disc:'#8bac0f,#c4f04a,#306230,#8bac0f',
+  song:{bpm:140,dist:0,bass:[45,null,45,null,48,null,48,null,43,null,43,null,40,null,43,null],bw:'triangle',lead:[81,84,88,84,81,84,88,91,79,83,86,83,76,79,83,79],lw:'square',kick:'x.......x.......',snare:'....x.......x...',hat:'x.x.x.x.x.x.x.x.'},
+  h:()=>`<div class="chips">${['Python · FastAPI','PostgreSQL · SQLAlchemy','Docker · Compose','TypeScript · NestJS','Express · Knex · MinIO','PHP · Laravel','Flutter · SQLite'].map(x=>`<span>${x}</span>`).join('')}${['Pandas','Nginx','MySQL','TypeORM · Prisma','Pytest · Jest'].map(x=>`<span class="w">${x}</span>`).join('')}${['AWS Lambda','Vue.js','C# · .NET','OpenCV','Rust','Go'].map(x=>`<span class="f">${x}</span>`).join('')}</div><p class="d" style="margin-top:14px;color:var(--dim)">Borda forte: produção · média: dia a dia · fina: projetos pessoais. Certificações: AWS Serverless Demonstrated, Azure Fundamentals.</p>`},
+ {id:'contato',t:'Contato',g:'lo-fi · fim de tarde',art:'linear-gradient(160deg,#f3e6d0,#e0a44a 60%,#c0532a)',f:'Caveat',eye:'✉',disc:'#e0a44a,#f3e6d0,#c0532a,#e0a44a',
+  song:{bpm:76,dist:0,bass:[45,null,null,null,null,null,null,null,41,null,null,null,43,null,null,null],bw:'sine',chords:[[57,60,64,67],[53,57,60,64],[55,59,62,65],[52,55,59,62]],kick:'x.......x..x....',snare:'....x.......x...',hat:'..x...x...x...xx',crackle:1},
+  h:()=>`<p class="lead">Aberto a vagas remotas de backend e fullstack, no Brasil ou fora. Me chama.</p><div class="grid" style="margin-top:18px"><a class="card" style="text-decoration:none;color:inherit" href="https://www.linkedin.com/in/joao-pedro-oliveira-dev" target="_blank" rel="noopener"><h4>LinkedIn ↗</h4><p class="d">joao-pedro-oliveira-dev</p></a><a class="card" style="text-decoration:none;color:inherit" href="https://github.com/pasteldiventu" target="_blank" rel="noopener"><h4>GitHub ↗</h4><p class="d">pasteldiventu</p></a></div>`}
+];
+const $=id=>document.getElementById(id);
+$('cases').innerHTML=CDS.map(c=>`<button class="case" data-id="${c.id}" style="--art:${c.art};--f:${c.f}"><span class="eye">${c.eye}</span><span class="t">${c.t}<small>${c.g}</small></span></button>`).join('');
+
+/* ---------- áudio ---------- */
+let ac,master,seq=null,step=0,next=0,song=null,noiseBuf;
+function A(){if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);noiseBuf=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}ac.resume();return ac}
+const hz=m=>440*2**((m-69)/12);
+function distCurve(k){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=(3+k)*x*20*Math.PI/180/(Math.PI+k*Math.abs(x))}return c}
+function tone(f,t,d,type,vol,dist,out){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);let n=o;if(dist){const w=ac.createWaveShaper();w.curve=distCurve(dist);o.connect(w);n=w;const lp=ac.createBiquadFilter();lp.frequency.value=2200;w.connect(lp);n=lp}n.connect(g).connect(out||master);o.start(t);o.stop(t+d+.05)}
+function noise(t,d,f,vol,type='highpass'){const s=ac.createBufferSource(),bf=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf;bf.type=type;bf.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(bf).connect(g).connect(master);s.start(t,Math.random()*.5);s.stop(t+d+.02)}
+function kick(t){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.15);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(master);o.start(t);o.stop(t+.32)}
+function play(s){stopSong();song=s;step=0;next=A().currentTime+.05;seq=setInterval(tick,25)}
+function tick(){const sp=60/song.bpm/4;while(next<ac.currentTime+.12){const i=step%16,t=next,s=song;
+  if(s.bass[i]!=null)tone(hz(s.bass[i]),t,sp*(s.dist?1.8:1.6),s.bw,s.dist?.22:.3,s.dist);
+  if(s.dist&&s.bass[i]!=null)tone(hz(s.bass[i]+7),t,sp*1.8,s.bw,.12,s.dist);
+  if(s.lead&&s.lead[i]!=null)tone(hz(s.lead[i]),t,sp*.9,s.lw,.07);
+  if(s.chords&&i%4===0)s.chords[(step>>4)%4].forEach((m,j)=>i===0&&tone(hz(m),t+j*.02,sp*15,'triangle',.05));
+  if(s.kick[i]==='x')kick(t);
+  if(s.snare[i]==='x')noise(t,.18,1500,.35);
+  if(s.hat[i]==='x')noise(t,.04,7000,.12);
+  if(s.crackle&&Math.random()<.5)noise(t+Math.random()*sp,.01,3000,.05,'bandpass');
+  next+=sp;step++}}
+function stopSong(){clearInterval(seq);seq=null}
+function sfxClick(t){noise(t,.03,2500,.5,'bandpass')}
+function sfxWhirr(t,up){const o=ac.createOscillator(),g=ac.createGain(),lp=ac.createBiquadFilter();o.type='sawtooth';lp.frequency.value=900;o.frequency.setValueAtTime(up?60:320,t);o.frequency.exponentialRampToValueAtTime(up?320:50,t+.8);g.gain.setValueAtTime(.06,t);g.gain.linearRampToValueAtTime(.0008,t+.9);o.connect(lp).connect(g).connect(master);o.start(t);o.stop(t+.95)}
+
+/* ---------- troca de disco ---------- */
+const wait=ms=>new Promise(r=>setTimeout(r,skip?Math.min(ms,60):ms));
+let cur=null,busy=false,skip=false,paused=false;
+const disc=$('disc'),lid=$('lid'),lcd=$('lcd'),content=$('content'),now=$('now');
+const discBg=c=>`radial-gradient(circle,transparent 0 13%,#ddd 13.5% 15%,transparent 15.5% 30%,#ffffff22 30.5% 31%,transparent 31.5%),conic-gradient(${c.disc}),#ccc`;
+function fly(from,to,c,ms){const a=from.getBoundingClientRect(),b=to.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;background:${discBg(c)}`;document.body.appendChild(f);
+  const dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2),sc=a.width*.8/b.width;
+  return f.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(-90deg)`,opacity:0},{opacity:1,offset:.2},{transform:'none',opacity:1}],{duration:skip?1:ms,easing:'cubic-bezier(.3,.7,.2,1)'}).finished.then(()=>f)}
+function flyOut(to,c,ms){const b=disc.getBoundingClientRect(),a=to.getBoundingClientRect(),f=document.createElement('div');f.className='fly';f.style.cssText=`left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px;background:${discBg(c)}`;document.body.appendChild(f);
+  const dx=a.left+a.width/2-(b.left+b.width/2),dy=a.top+a.height/2-(b.top+b.height/2),sc=a.width*.8/b.width;
+  return f.animate([{transform:'none'},{transform:`translate(${dx}px,${dy}px) scale(${sc}) rotate(120deg)`,opacity:0}],{duration:skip?1:ms,easing:'cubic-bezier(.5,0,.7,.4)'}).finished.then(()=>f.remove())}
+const caseEl=id=>document.querySelector(`.case[data-id="${id}"]`);
+
+async function choose(id){
+  if(busy||(cur&&cur.id===id))return;busy=true;
+  const c=CDS.find(x=>x.id===id);
+  try{A()}catch(e){}
+  if(cur){
+    stopSong();lcd.textContent='STOP';if(ac){sfxWhirr(ac.currentTime,false)}
+    disc.classList.remove('spin');await wait(700);
+    if(ac)sfxClick(ac.currentTime);lid.classList.add('open');lcd.textContent='OPEN';await wait(500);
+    const old=cur;disc.style.opacity=0;await flyOut(caseEl(old.id),old,600);caseEl(old.id).classList.remove('out');
+    content.classList.add('hide');now.innerHTML='';
+    await wait(900);if(ac)sfxClick(ac.currentTime);await wait(500);
+  }else{
+    if(ac)sfxClick(ac.currentTime);lid.classList.add('open');lcd.textContent='OPEN';await wait(550);content.classList.add('hide');
+  }
+  caseEl(id).classList.add('out');
+  const f=await fly(caseEl(id),disc,c,750);disc.style.background=discBg(c);disc.style.opacity=1;f.remove();
+  if(ac)sfxClick(ac.currentTime+.05);await wait(250);
+  lid.classList.remove('open');await wait(450);if(ac)sfxClick(ac.currentTime);
+  lcd.textContent='READING...';if(ac)sfxWhirr(ac.currentTime,true);disc.classList.add('spin');
+  document.body.dataset.cd=id;cur=c;
+  content.innerHTML=`<div class="k">${c.g}</div><h3>${c.t}</h3>${c.h()}`;
+  await wait(800);
+  content.classList.remove('hide');
+  lcd.textContent='▶ '+c.t.toUpperCase();now.innerHTML=`<span class="eq"><i></i><i></i><i></i></span> Tocando: ${c.t} · ${c.g}`;
+  paused=false;document.body.classList.remove('paused');$('pp').textContent='❚❚';
+  if(ac)play(c.song);
+  busy=false;
+}
+$('cases').onclick=e=>{const b=e.target.closest('.case');if(b)choose(b.dataset.id)};
+$('pp').onclick=()=>{if(!cur||busy)return;paused=!paused;document.body.classList.toggle('paused',paused);disc.classList.toggle('spin',!paused);$('pp').textContent=paused?'▶':'❚❚';lcd.textContent=(paused?'❚❚ ':'▶ ')+cur.t.toUpperCase();paused?stopSong():play(cur.song)};
+$('ej').onclick=async()=>{if(!cur||busy)return;busy=true;stopSong();disc.classList.remove('spin');if(ac)sfxClick(ac.currentTime);lid.classList.add('open');await wait(500);disc.style.opacity=0;await flyOut(caseEl(cur.id),cur,600);caseEl(cur.id).classList.remove('out');lid.classList.remove('open');lcd.textContent='NO DISC';now.innerHTML='';content.classList.add('hide');await wait(400);content.innerHTML='<p class="empty">O encarte aparece aqui quando um disco estiver tocando.</p>';content.classList.remove('hide');delete document.body.dataset.cd;cur=null;busy=false};
+$('skip').onclick=e=>{skip=!skip;e.currentTarget.setAttribute('aria-pressed',skip);e.currentTarget.textContent=skip?'Animação: rápida':'Pular animação'};
+$('rec').onclick=()=>$('dlg').showModal();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Garimpo — preview do portfólio</title>
+<meta name="claude:search" content="Protótipo de portfólio de desenvolvedor em que rolar a página escava camadas de terra, cada camada uma parte da stack. Pepitas de ouro clicáveis abrem projetos e histórias, com um mini-jogo de fila de e-mails e um modo recrutador. Visual ilustrado de cerrado ao entardecer e estratos de solo vermelho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--gold:#f5c542;--gold2:#ffdf7a;--ink:#fff6e8;--dim:#e9d6bd;--sky1:#2b1a3d;--sky2:#d8573a;--sky3:#f6a54b}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#120c0b;color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer}
+a{color:var(--gold2)}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
+
+header{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:10px;padding:12px clamp(14px,3vw,32px);background:linear-gradient(#120c0bcc,#120c0b00)}
+.logo{font:800 18px Archivo,sans-serif;margin-right:auto;letter-spacing:-.01em}
+.logo b{color:var(--gold)}
+.btn{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #ffffff40;background:#00000040;color:var(--ink);backdrop-filter:blur(6px)}
+.btn.gold{background:var(--gold);color:#2a1a05;border-color:var(--gold);font-weight:600}
+
+/* medidor de profundidade */
+.meter{position:fixed;right:clamp(8px,2vw,24px);top:50%;transform:translateY(-50%);z-index:15;display:flex;flex-direction:column;align-items:center;gap:8px;font:500 13px "IBM Plex Mono",monospace}
+.meter .track{width:6px;height:38vh;border-radius:9px;background:#ffffff26;position:relative}
+.meter .fill{position:absolute;inset:0 0 auto;border-radius:9px;background:var(--gold);height:0}
+.meter .val{background:#000a;padding:4px 8px;border-radius:6px;white-space:nowrap}
+
+/* céu */
+.sky{min-height:100svh;position:relative;display:grid;align-items:center;padding:100px clamp(16px,5vw,64px) 0;background:linear-gradient(180deg,var(--sky1) 0%,#7a2f4b 38%,var(--sky2) 68%,var(--sky3) 100%);overflow:hidden}
+.sky .sun{position:absolute;width:min(42vw,380px);aspect-ratio:1;border-radius:50%;right:12%;bottom:14%;background:radial-gradient(circle,#ffe6a3 0 45%,#ffb34766 60%,transparent 70%)}
+.hero{position:relative;z-index:2;max-width:640px;padding-bottom:22vh}
+.hero p.k{font-weight:600;color:var(--gold2);margin:0 0 12px}
+.hero h1{font-size:clamp(40px,7vw,76px);font-weight:900}
+.hero p.l{font-size:18px;color:#fff;max-width:52ch;margin:18px 0 26px}
+.cerrado{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:1;display:block}
+.dig{display:inline-flex;align-items:center;gap:10px}
+.dig span{display:inline-block;animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(6px)}}
+
+/* camadas */
+.layer{position:relative;padding:clamp(56px,9vw,110px) clamp(16px,5vw,64px);min-height:92svh;overflow:hidden}
+.layer::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;background-image:radial-gradient(circle at 20% 30%,#0003 0 2px,transparent 3px),radial-gradient(circle at 70% 60%,#fff1 0 1.5px,transparent 2.5px),radial-gradient(circle at 40% 80%,#0004 0 3px,transparent 4px);background-size:38px 41px,53px 47px,71px 67px}
+.layer::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:40px;background:var(--next);clip-path:polygon(0 60%,8% 40%,17% 70%,29% 35%,41% 65%,52% 30%,63% 62%,74% 38%,86% 68%,100% 42%,100% 100%,0 100%)}
+.in{position:relative;z-index:2;max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}
+.tag{font:500 13px "IBM Plex Mono",monospace;color:var(--dim);margin-bottom:12px}
+.layer h2{font-size:clamp(32px,4.6vw,52px);font-weight:900}
+.layer .desc{color:var(--dim);max-width:46ch;margin:16px 0 22px}
+.minerals{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.minerals li{padding:6px 12px;border-radius:8px;background:#0000003a;border:1px solid #ffffff22;font-size:14px}
+.minerals li.p{border-color:var(--gold);color:var(--gold2)}
+.legend{font-size:13px;color:var(--dim);margin-top:10px}
+
+.field{position:relative;min-height:380px;border-radius:18px}
+.nug{position:absolute;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--ink);padding:6px;width:150px;transform:translate(-50%,-50%)}
+.nug svg{width:58px;height:auto;filter:drop-shadow(0 0 14px #f5c54288);transition:transform .25s}
+.nug:hover svg,.nug:focus-visible svg{transform:scale(1.18) rotate(-6deg)}
+.nug strong{font-size:14px;line-height:1.25;text-align:center;background:#000a;padding:4px 8px;border-radius:6px}
+.nug .num{font:800 18px Archivo,sans-serif;color:var(--gold2)}
+.rock{position:absolute;border-radius:40% 55% 45% 60%;background:#0000002e}
+
+.l1{background:#8a4a2b;--next:#a8462c}
+.l2{background:#a8462c;--next:#6e3524}
+.l3{background:#6e3524;--next:#3a2622}
+.l4{background:#3a2622;--next:#1a1312}
+.vein{background:#1a1312;padding:clamp(64px,10vw,120px) clamp(16px,5vw,64px);text-align:center;position:relative;overflow:hidden}
+.vein h2{font-size:clamp(34px,5vw,56px);font-weight:900}
+.vein h2 em{font-style:normal;color:var(--gold)}
+.vein p{color:var(--dim);max-width:56ch;margin:16px auto 28px}
+.links{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.links a{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--gold);color:#2a1a05;font-weight:600;text-decoration:none}
+.links a.o{background:none;color:var(--ink);border:1.5px solid #ffffff40}
+.goldline{position:absolute;left:-5%;right:-5%;top:0;height:90px;opacity:.6}
+.note{font-size:13px;color:#b9a48c;margin-top:34px}
+
+/* telemetria */
+.tele{position:fixed;left:clamp(8px,2vw,24px);bottom:clamp(8px,2vw,20px);z-index:15;background:#0d0908e6;border:1px solid #ffffff22;border-radius:12px;padding:10px 12px;font:500 12.5px/1.6 "IBM Plex Mono",monospace;width:min(330px,calc(100vw - 80px));backdrop-filter:blur(6px)}
+.tele .h{display:flex;justify-content:space-between;color:var(--dim);font-family:"IBM Plex Sans";font-size:13px;margin-bottom:4px}
+.tele .h b{color:#7ee08a;font-weight:600}
+.hop{display:grid;grid-template-columns:72px 1fr 42px;gap:8px;align-items:center}
+.hop i{display:block;height:6px;border-radius:4px;background:var(--gold);width:0;transition:width .5s}
+.tele .s{color:#b9a48c;font-size:12px;font-family:"IBM Plex Sans";margin-top:4px}
+.tele button{background:none;border:0;color:var(--dim);padding:0 0 0 8px;min-height:24px}
+
+/* painel */
+.ov{position:fixed;inset:0;z-index:40;background:#0009;display:none;align-items:flex-end;justify-content:center;padding:16px}
+.ov.on{display:flex}
+@media(min-width:760px){.ov{align-items:center}}
+.panel{background:#1f1513;border:1px solid #f5c54255;border-radius:18px;max-width:640px;width:100%;max-height:86svh;overflow:auto;padding:clamp(20px,4vw,34px);position:relative}
+.panel h3{font-size:clamp(26px,3.4vw,34px);margin:4px 0 14px}
+.panel .k{font:500 13px "IBM Plex Mono",monospace;color:var(--gold2)}
+.panel dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+.panel dt{font-weight:600;color:var(--gold2)}
+.panel dd{margin:0;color:#f3e6d3}
+.panel .stack{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.panel .stack span{font-size:13px;padding:4px 10px;border-radius:6px;background:#ffffff14}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:#ffffff14;color:var(--ink);font-size:20px}
+
+/* mini-jogo fila */
+.queue{margin-top:18px;background:#120c0b;border-radius:12px;padding:14px}
+.queue .row{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;margin-bottom:4px;background:#ffffff0d;font-size:14px;transition:transform .4s,opacity .4s,background .3s}
+.queue .row b{font:600 12px "IBM Plex Mono",monospace;padding:2px 6px;border-radius:4px;flex:none}
+.queue .row.alta b{background:#e2513b}.queue .row.media b{background:#c98a2b}.queue .row.baixa b{background:#5b5048}
+.queue .row.out{opacity:.25;background:#7ee08a22}
+.qbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.qbar .btn{border-color:var(--gold)}
+.qmsg{font-size:14px;color:var(--dim)}
+
+@media(max-width:820px){.in{grid-template-columns:minmax(0,1fr)}.field{min-height:420px}.meter{display:none}.tele{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">jp<b>.</b>garimpo</div>
+  <button class="btn" id="lang" title="Na versão final troca para inglês">PT · EN</button>
+  <button class="btn gold" id="rec">Modo recrutador</button>
+</header>
+
+<div class="meter" aria-hidden="true">
+  <span>0 m</span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <span class="val" id="depth">superfície</span>
+</div>
+
+<section class="sky" id="topo">
+  <div class="sun"></div>
+  <div class="hero">
+    <p class="k">Cuiabá, MT · desenvolvedor fullstack</p>
+    <h1>João Pedro Oliveira</h1>
+    <p class="l">Escrevo software para quem trabalha no garimpo: credenciamento para eventos de 8.000 pessoas, apps que funcionam sem sinal e APIs que aguentam pico. Role para escavar a stack, camada por camada.</p>
+    <a class="btn gold dig" href="#c1" style="display:inline-flex;text-decoration:none;align-items:center">Começar a escavar <span>↓</span></a>
+  </div>
+  <svg class="cerrado" viewBox="0 0 1440 260" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 170 C200 150 340 190 520 168 S860 140 1040 165 1300 150 1440 160 V260 H0Z" fill="#3d2a1f"/>
+    <g fill="#24160f">
+      <path d="M180 168 v-70 M180 110 l-30 -26 M180 100 l26 -30" stroke="#24160f" stroke-width="7" fill="none"/>
+      <ellipse cx="146" cy="78" rx="34" ry="18"/><ellipse cx="210" cy="64" rx="40" ry="20"/>
+      <path d="M1180 160 v-82 M1180 96 l-38 -30 M1180 86 l30 -34" stroke="#24160f" stroke-width="8" fill="none"/>
+      <ellipse cx="1138" cy="62" rx="40" ry="20"/><ellipse cx="1214" cy="48" rx="46" ry="22"/>
+    </g>
+    <g fill="#f0b627"><ellipse cx="1214" cy="44" rx="30" ry="12" opacity=".85"/><ellipse cx="1140" cy="58" rx="24" ry="10" opacity=".8"/></g>
+    <path d="M700 170 l0 -40 l26 0 l0 40" fill="#24160f"/>
+    <path d="M690 132 h46 l-23 -20z" fill="#24160f"/>
+    <path d="M0 200 C300 185 520 215 760 196 S1200 186 1440 200 V260 H0Z" fill="#8a4a2b"/>
+  </svg>
+</section>
+
+<section class="layer l1" id="c1" data-d="0–20 m">
+  <div class="in">
+    <div>
+      <div class="tag">Camada 1 · 0–20 m · superfície</div>
+      <h2>Frontend e mobile</h2>
+      <p class="desc">O que o usuário toca: telas web em Vue e apps Flutter que geólogos usam no meio do mato.</p>
+      <ul class="minerals"><li class="p">Flutter</li><li>Vue.js</li><li>TypeScript</li><li>SQLite on-device</li></ul>
+      <p class="legend">Dourado = usado em produção</p>
+    </div>
+    <div class="field" data-layer="1"></div>
+  </div>
+</section>
+
+<section class="layer l2" id="c2" data-d="20–50 m">
+  <div class="in">
+    <div>
+      <div class="tag">Camada 2 · 20–50 m · solo</div>
+      <h2>APIs e serviços</h2>
+      <p class="desc">Onde passo a maior parte do dia: APIs REST em FastAPI, microsserviços NestJS e filas que não podem parar durante um evento ao vivo.</p>
+      <ul class="minerals"><li class="p">Python · FastAPI</li><li class="p">NestJS</li><li class="p">Express</li><li class="p">PHP · Laravel</li><li>C# · ASP.NET Core</li><li>Go</li></ul>
+    </div>
+    <div class="field" data-layer="2"></div>
+  </div>
+</section>
+
+<section class="layer l3" id="c3" data-d="50–90 m">
+  <div class="in">
+    <div>
+      <div class="tag">Camada 3 · 50–90 m · rocha</div>
+      <h2>Dados</h2>
+      <p class="desc">Modelagem, consultas otimizadas e sincronização de dados entre o celular offline e o servidor.</p>
+      <ul class="minerals"><li class="p">PostgreSQL</li><li class="p">SQLAlchemy</li><li class="p">Knex</li><li>MySQL</li><li>TypeORM · Prisma</li><li>Pandas</li></ul>
+    </div>
+    <div class="field" data-layer="3"></div>
+  </div>
+</section>
+
+<section class="layer l4" id="c4" data-d="90–120 m">
+  <div class="in">
+    <div>
+      <div class="tag">Camada 4 · 90–120 m · leito rochoso</div>
+      <h2>Infraestrutura</h2>
+      <p class="desc">O que sustenta tudo: containers, proxy, deploy e manutenção no servidor, mais um pé no serverless.</p>
+      <ul class="minerals"><li class="p">Docker · Compose</li><li class="p">MinIO</li><li>Nginx</li><li>AWS Lambda · EventBridge · SNS</li><li>Azure Fundamentals</li></ul>
+    </div>
+    <div class="field" data-layer="4"></div>
+  </div>
+</section>
+
+<section class="vein" id="veio">
+  <svg class="goldline" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C200 20 380 80 620 44 S1040 20 1440 56" stroke="#f5c542" stroke-width="6" fill="none"/></svg>
+  <h2>Você chegou ao <em>veio de ouro</em></h2>
+  <p>Estou aberto a vagas remotas de backend e fullstack, no Brasil ou fora. Bora conversar.</p>
+  <div class="links">
+    <a href="https://www.linkedin.com/in/joao-pedro-oliveira-dev" target="_blank" rel="noopener">LinkedIn</a>
+    <a class="o" href="https://github.com/pasteldiventu" target="_blank" rel="noopener">GitHub · pasteldiventu</a>
+  </div>
+  <p class="note">Preview do conceito. A telemetria e o seletor PT/EN são simulados aqui; na versão final rodam num backend FastAPI real.</p>
+</section>
+
+<aside class="tele" id="tele" aria-label="Telemetria simulada">
+  <div class="h"><span>sua requisição · <b>200 OK</b></span><button id="tclose" aria-label="Fechar telemetria">✕</button></div>
+  <div id="hops"></div>
+  <div class="s" id="tpath">GET /camada/superficie</div>
+</aside>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pt">
+  <div class="panel"><button class="x" id="x" aria-label="Fechar">✕</button><div id="pc"></div></div>
+</div>
+
+<script>
+{
+const N = [
+  {l:1,x:30,y:30,k:'geo',t:'App de campo offline',n:'0 perdas'},
+  {l:1,x:70,y:68,k:'vise',t:'ViSE · saúde escolar',n:'Flutter'},
+  {l:2,x:28,y:28,k:'expo',t:'EXPOMINERIO',n:'8.000+'},
+  {l:2,x:72,y:46,k:'fila',t:'4 da manhã: a fila',n:'32 min'},
+  {l:2,x:38,y:78,k:'divide',t:'divide-ai',n:'NestJS + Vue'},
+  {l:3,x:32,y:36,k:'pag',t:'Paginação',n:'−7 s'},
+  {l:3,x:70,y:70,k:'sync',t:'Sync last-write-wins',n:'~50/dia'},
+  {l:4,x:34,y:34,k:'sextou',t:'aws_lambda_sextou',n:'serverless'},
+  {l:4,x:68,y:70,k:'chip8',t:'Emulador CHIP-8',n:'Rust'}
+];
+const S = {
+  geo:{k:'Mineral Net · Flutter + SQLite',t:'Geólogos sem sinal, sem perda de dado',s:'Geólogos de uma mineradora perdiam registros sempre que entravam em áreas sem internet.',a:'Fiz os registros salvarem localmente no celular e sincronizarem com o servidor quando a conexão volta, resolvendo conflitos com last-write-wins.',r:'Acabou a perda de dados para um time de cerca de 6 geólogos, que registram por volta de 50 pontos de campo por dia.',st:['Flutter','SQLite','FastAPI','PostgreSQL']},
+  vise:{k:'Pesquisa · jun 2026 – atual',t:'ViSE: vigilância de saúde nas escolas',s:'Pesquisadores precisam coletar indicadores de saúde de crianças e adolescentes em campo.',a:'Backend em Laravel e app Flutter para questionários, medidas antropométricas e acompanhamento das coletas, com documentação e testes.',r:'Dados de pesquisa organizados para estudos de prevenção de doenças crônicas.',st:['PHP','Laravel','Flutter','MySQL']},
+  expo:{k:'Mineral Net · produto de ponta a ponta',t:'Credenciamento da EXPOMINERIO',s:'Um evento anual de mineração com mais de 8.000 participantes precisava de um sistema único.',a:'Cuidei do credenciamento inteiro: impressão de crachás, e-mails de confirmação, venda de ingressos e o app que lê o QR code na porta.',r:'Um produto com usuários reais e hardware, entregue com data fixa. Picos de mais de 5.000 requisições a cada 10 minutos (estimativa).',st:['FastAPI','NestJS','PostgreSQL','Docker']},
+  fila:{k:'Incidente ao vivo · EXPOMINERIO',t:'4 da manhã: a fila de e-mails estourou',s:'Durante o evento, os e-mails de confirmação acumularam e a fila encheu.',a:'Virei a noite e reorganizei a fila por prioridade, liberando os envios num ritmo controlado de 15 por minuto.',r:'A fila se recuperou em cerca de 32 minutos. Menos de 10 e-mails se perderam, e eu os achei depois nos logs de auditoria e reenviei.',st:['Filas','Priorização','Throttling','Logs de auditoria'],game:1},
+  divide:{k:'Projeto pessoal',t:'divide-ai',s:'Dividir despesas entre amigos sempre vira planilha bagunçada.',a:'Aplicação fullstack para rastrear despesas compartilhadas, com backend NestJS, front em Vue e tudo em Docker.',r:'Projeto completo do banco à interface, aberto no GitHub.',st:['NestJS','Vue.js','Docker'],gh:'divide-ai'},
+  pag:{k:'Mineral Net · performance',t:'Paginação que tirou 7 segundos',s:'Os endpoints devolviam todos os registros de uma vez. Com o sistema em produção e os dados crescendo, as respostas ficaram lentas.',a:'Implementei paginação de verdade em todos os endpoints.',r:'O tempo de resposta caiu 7 segundos por requisição.',st:['FastAPI','SQLAlchemy','PostgreSQL']},
+  sync:{k:'Decisão de arquitetura',t:'Por que last-write-wins',s:'O app de campo edita os mesmos registros offline em vários celulares.',a:'Escolhi last-write-wins para resolver conflitos na sincronização: simples de explicar ao time e suficiente para o volume de edições.',r:'Sincronização previsível, sem perda de registros em campo.',st:['SQLite','Sync','Resolução de conflitos']},
+  sextou:{k:'Projeto pessoal · AWS',t:'aws_lambda_sextou',s:'Um bot que precisava rodar sozinho, sem servidor ligado.',a:'Script Python no AWS Lambda, disparado pelo EventBridge, avisando pelo SNS.',r:'Serverless de ponta a ponta. Certificação AWS Serverless Demonstrated em abr 2026.',st:['Python','Lambda','EventBridge','SNS'],gh:'aws_lambda_sextou'},
+  chip8:{k:'Projeto pessoal · Rust',t:'chip8_emulator_vascodagama',s:'Curiosidade sobre como emuladores desenham na tela.',a:'Simulador de tela no estilo CHIP-8 em Rust com SDL2, que transforma imagens em pixel art ao vivo.',r:'Um passeio por baixo nível fora do dia a dia de backend.',st:['Rust','SDL2'],gh:'chip8_emulator_vascodagama'}
+};
+const nugget = s => `<svg viewBox="0 0 60 46" aria-hidden="true"><path d="M8 26 L18 8 L38 4 L54 16 L52 34 L34 43 L12 40Z" fill="#f5c542"/><path d="M18 8 L30 20 L38 4 M30 20 L54 16 M30 20 L34 43 M30 20 L8 26" stroke="#c98d17" stroke-width="2" fill="none"/><path d="M20 12 L28 18 L22 22Z" fill="#fff3b8"/></svg>`;
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+document.querySelectorAll('.field').forEach(f=>{
+  const L=+f.dataset.layer;
+  f.innerHTML = [[12,60,90,60],[60,20,70,50],[80,85,60,40]].map(([x,y,w,h])=>`<span class="rock" style="left:${x}%;top:${y}%;width:${w}px;height:${h}px"></span>`).join('')
+   + N.filter(n=>n.l===L).map(n=>`<button class="nug" data-k="${n.k}" style="left:${n.x}%;top:${n.y}%">${nugget()}<span class="num">${esc(n.n)}</span><strong>${esc(n.t)}</strong></button>`).join('');
+});
+
+const ov=document.getElementById('ov'), pc=document.getElementById('pc');
+let last=null, timer=null;
+function open(html){last=document.activeElement;pc.innerHTML=html;ov.classList.add('on');document.getElementById('x').focus();}
+function close(){ov.classList.remove('on');clearInterval(timer);last&&last.focus();}
+document.getElementById('x').onclick=close;
+ov.onclick=e=>{if(e.target===ov)close()};
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+function story(k){
+  const s=S[k];
+  let h=`<div class="k">${esc(s.k)}</div><h3 id="pt">${esc(s.t)}</h3><dl><dt>Situação</dt><dd>${esc(s.s)}</dd><dt>Ação</dt><dd>${esc(s.a)}</dd><dt>Resultado</dt><dd>${esc(s.r)}</dd></dl><div class="stack">${s.st.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
+  if(s.gh) h+=`<p><a href="https://github.com/pasteldiventu/${s.gh}" target="_blank" rel="noopener">Ver repositório ↗</a></p>`;
+  if(s.game) h+=`<div class="queue"><div class="qmsg" id="qm">Tente você: a fila está misturada. Priorize e solte no ritmo seguro.</div><div id="q" style="margin-top:10px"></div><div class="qbar"><button class="btn" id="qp">Priorizar</button><button class="btn" id="qs">Liberar 15/min</button></div></div>`;
+  open(h);
+  if(s.game) game();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('.nug');if(b)story(b.dataset.k)});
+
+function game(){
+  const P={alta:0,media:1,baixa:2};
+  let q=[['baixa','newsletter da feira'],['alta','confirmação · Maria S.'],['media','lembrete de horário'],['alta','confirmação · Carlos R.'],['baixa','pesquisa de satisfação'],['alta','ingresso · Ana P.'],['media','mapa do pavilhão'],['alta','confirmação · Pedro L.']];
+  const el=document.getElementById('q'), m=document.getElementById('qm');
+  let sent=0, sorted=false;
+  const draw=()=>el.innerHTML=q.map((r,i)=>`<div class="row ${r[0]} ${i<sent?'out':''}"><b>${r[0]}</b>${esc(r[1])}</div>`).join('');
+  draw();
+  document.getElementById('qp').onclick=()=>{q.sort((a,b)=>P[a[0]]-P[b[0]]);sorted=true;draw();m.textContent='Fila ordenada: confirmações e ingressos primeiro.'};
+  document.getElementById('qs').onclick=()=>{
+    clearInterval(timer);
+    if(!sorted)m.textContent='Liberando sem priorizar... a newsletter vai na frente de quem está na porta.';
+    timer=setInterval(()=>{sent++;draw();if(sent>=q.length){clearInterval(timer);m.textContent=sorted?'Fila zerada, confirmações primeiro. Na vida real: cerca de 32 minutos.':'Fila zerada, mas na ordem errada. Tente priorizar antes.'}},450);
+  };
+}
+
+document.getElementById('rec').onclick=()=>open(`<div class="k">Em 30 segundos</div><h3 id="pt">João Pedro Oliveira</h3>
+<p>Desenvolvedor fullstack em Cuiabá (UTC−4), começou como backend e hoje é analista fullstack na Mineral Net, do planejamento ao servidor. Procura vagas remotas de backend ou fullstack, júnior a pleno.</p>
+<dl><dt>Stack</dt><dd>Python/FastAPI, TypeScript/NestJS, PostgreSQL, Docker, Flutter, Laravel</dd>
+<dt>Destaques</dt><dd>Credenciamento para evento de 8.000+ pessoas · app offline-first sem perda de dados · −7 s por requisição com paginação</dd>
+<dt>Formação</dt><dd>Sistemas de Informação · UFMT, conclusão prevista dez 2027</dd>
+<dt>Certificações</dt><dd>AWS Serverless Demonstrated · Azure Fundamentals</dd>
+<dt>Idiomas</dt><dd>Português nativo · inglês avançado</dd></dl>
+<p style="margin-top:18px"><a href="https://www.linkedin.com/in/joao-pedro-oliveira-dev" target="_blank" rel="noopener">LinkedIn ↗</a> · <a href="https://github.com/pasteldiventu" target="_blank" rel="noopener">GitHub ↗</a></p>`);
+
+document.getElementById('lang').onclick=e=>{e.currentTarget.textContent='EN na versão final';};
+
+/* profundidade + telemetria */
+const fill=document.getElementById('fill'), dv=document.getElementById('depth');
+const layers=[...document.querySelectorAll('.layer')];
+const names={c1:'superficie',c2:'solo',c3:'rocha',c4:'leito-rochoso'};
+let cur='';
+function onScroll(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  const p=Math.min(1,Math.max(0,(scrollY-innerHeight*.6)/(max-innerHeight*.6)));
+  fill.style.height=(p*100)+'%';
+  dv.textContent=p<=0?'superfície':Math.round(p*120)+' m';
+  const L=layers.filter(l=>l.getBoundingClientRect().top<innerHeight*.5).pop();
+  const id=L?L.id:'c1';
+  if(id!==cur){cur=id;ping(names[id]);}
+}
+const hops=document.getElementById('hops'), tp=document.getElementById('tpath');
+function ping(n){
+  const t=[['nginx',1+Math.random()*2],['fastapi',6+Math.random()*8],['postgres',2+Math.random()*5]];
+  tp.textContent='GET /camada/'+n+' · simulado';
+  hops.innerHTML=t.map(([a,ms])=>`<div class="hop"><span>${a}</span><span><i data-w="${Math.min(100,ms*6)}"></i></span><span>${ms.toFixed(1)}ms</span></div>`).join('');
+  requestAnimationFrame(()=>hops.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%'));
+}
+document.getElementById('tclose').onclick=()=>document.getElementById('tele').remove();
+addEventListener('scroll',onScroll,{passive:true});
+ping('superficie');onScroll();
+}
+</script>
+</body>
+</html>
