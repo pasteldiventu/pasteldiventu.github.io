@@ -25,6 +25,7 @@ export const en: Content = {
     play: 'Play',
     eject: 'Take the record off',
     hint: 'Click the objects · drag to turn and tilt the room.',
+    tapPlay: 'Tap ▶ to listen',
     hintTouch: 'Tap the objects · drag the room to turn it.',
     menu: 'Sections',
     discs: 'Records',

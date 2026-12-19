@@ -16,6 +16,7 @@ const vinyl = ref<HTMLElement>()
 const sleeves = ref<HTMLElement>()
 const busy = ref(false)
 const spHost = ref<HTMLElement>()
+const blocked = ref(false)
 const status = ref<{ title: string; sub: string } | null>(null)
 
 const current = computed(() => DISCS.find((d) => d.id === stage.discId) ?? null)
@@ -36,7 +37,13 @@ const showSpotify = computed(() => !!current.value?.spotifyTrackId && ['dropping
 onMounted(() => {
   if (spHost.value) spotify.attach(spHost.value)
   /* pausou/despausou pelo player do Spotify: o toca-discos e as luzes acompanham */
+  spotify.onBlocked = () => {
+    if (!current.value?.spotifyTrackId) return
+    blocked.value = true
+    stage.phase = 'paused' // o disco para de girar até a pessoa dar play
+  }
   spotify.onState = (paused) => {
+    if (!paused) blocked.value = false
     if (busy.value || !current.value?.spotifyTrackId) return
     if (stage.phase === 'playing' || stage.phase === 'paused') stage.phase = paused ? 'paused' : 'playing'
   }
@@ -70,10 +77,13 @@ async function fly(d: Disc, inward: boolean) {
 async function choose(d: Disc) {
   if (busy.value || stage.discId === d.id) return
   busy.value = true
+  blocked.value = false
   const ui = content.value.ui
+  const swapping = !!current.value
   if (current.value) {
     const old = current.value
     music.stop()
+    music.prepare(d)
     stage.phase = 'lifting'
     status.value = { title: ui.changing, sub: ui.lifting }
     await wait(650)
@@ -84,8 +94,8 @@ async function choose(d: Disc) {
     sfx.crackle(1400)
     await wait(1500)
   }
+  if (!swapping) music.prepare(d) // já começa a carregar a faixa no toque
   sfx.click()
-  music.prepare(d)
   stage.phase = 'inserting'
   stage.discId = d.id
   await fly(d, true)
@@ -154,7 +164,7 @@ defineExpose({ focusFirst: () => sleeves.value?.querySelector<HTMLElement>('.sle
         <button v-show="!showSpotify" type="button" :aria-label="stage.phase === 'paused' ? content.ui.play : content.ui.pause" :disabled="!current" @click="toggle">
           {{ stage.phase === 'paused' ? '▶' : '❚❚' }}
         </button>
-        <div v-show="showSpotify" class="sp-wrap"><div ref="spHost" /></div>
+        <div v-show="showSpotify" class="sp-wrap"><p v-if="blocked" class="sp-hint">{{ content.ui.tapPlay }}</p><div ref="spHost" /></div>
         <button type="button" :aria-label="content.ui.eject" :disabled="!current" @click="eject">⏏</button>
       </div>
     </div>

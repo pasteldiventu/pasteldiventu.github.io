@@ -62,6 +62,8 @@ export interface Content {
     eject: string
     hint: string
     hintTouch: string
+    /** quando o navegador bloqueia o play automático */
+    tapPlay: string
     menu: string
     discs: string
     textVersion: string

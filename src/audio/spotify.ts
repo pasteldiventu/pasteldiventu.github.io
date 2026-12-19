@@ -48,6 +48,9 @@ export class SpotifyPlayer {
   private wantPlay = false
   /** avisa o site quando a pessoa pausa/despausa pelo próprio player */
   onState: ((paused: boolean) => void) | null = null
+  /** o navegador não deixou tocar sozinho: a pessoa precisa apertar play no player */
+  onBlocked: (() => void) | null = null
+  private blockTimer: ReturnType<typeof setTimeout> | null = null
 
   attach(el: HTMLElement) {
     this.host = el
@@ -100,11 +103,17 @@ export class SpotifyPlayer {
     this.wantPlay = true
     await this.prepare(d)
     const c = await this.controller(this.uri)
-    if (this.wantPlay) c.play()
+    if (!this.wantPlay) return
+    c.play()
+    if (this.blockTimer) clearTimeout(this.blockTimer)
+    this.blockTimer = setTimeout(() => {
+      if (this.wantPlay && this.paused) this.onBlocked?.()
+    }, 3500)
   }
 
   pause() {
     this.wantPlay = false
+    if (this.blockTimer) clearTimeout(this.blockTimer)
     this.ctrl?.then((c) => c.pause()).catch(() => {})
   }
 

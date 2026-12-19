@@ -27,6 +27,7 @@ export const pt: Content = {
     play: 'Tocar',
     eject: 'Tirar o disco',
     hint: 'Clique nos objetos · arraste pra girar e inclinar o quarto.',
+    tapPlay: 'Toque no ▶ pra ouvir',
     hintTouch: 'Toque nos objetos · arraste o quarto pra girar.',
     menu: 'Seções',
     discs: 'Discos',

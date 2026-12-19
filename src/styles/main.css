@@ -292,7 +292,9 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
 .sp-wrap { flex: 1; height: 80px; border-radius: 12px; overflow: hidden; background: #0006; }
 .sp-wrap iframe { display: block; border: 0; }
 @media (max-width: 760px) {
-  .np:has(.sp-wrap:not([style*="none"])) { display: block; position: fixed; left: 8px; right: 8px; bottom: calc(var(--bar) + 8px); width: auto; z-index: 36; }
+  .np:has(.sp-wrap:not([style*="none"])) { display: block; position: fixed; left: 0; right: 0; bottom: var(--bar); width: auto; z-index: 45; padding: 8px; background: color-mix(in srgb, var(--page) 92%, #000); border-top: 1px solid #ffffff1a; }
+  /* a seção aberta termina acima do player, que nunca fica coberto */
+  html:has(.sp-wrap:not([style*="none"])) .drawer { bottom: calc(var(--bar) + 96px); }
   .np:has(.sp-wrap:not([style*="none"])) :is(.np-t, .np-g) { display: none; }
 }
 
@@ -425,3 +427,13 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
 .skill-list { margin: 0; display: grid; gap: 14px; }
 .skill-list dt { font-weight: 700; color: var(--acc); }
 .skill-list dd { margin: 2px 0 0; font-size: 17px; line-height: 1.6; }
+
+/* aviso quando o navegador bloqueia o play automático (comum no celular) */
+.sp-wrap { position: relative; }
+.sp-hint {
+  position: absolute; left: 50%; top: -34px; translate: -50% 0; z-index: 2; white-space: nowrap;
+  padding: 6px 12px; border-radius: 999px; background: var(--acc); color: #0d0a1a; font: 700 13px/1 Rubik, sans-serif;
+  box-shadow: 0 4px 12px #0008; animation: bob 1.2s ease-in-out infinite; pointer-events: none;
+}
+.sp-wrap { overflow: visible; }
+.sp-wrap > div, .sp-wrap iframe { border-radius: 12px; overflow: hidden; }
