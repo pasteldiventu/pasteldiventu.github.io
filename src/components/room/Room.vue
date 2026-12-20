@@ -34,24 +34,32 @@ const ordered = computed(() => paintOrder(PIECES))
 const svg = ref<SVGSVGElement>()
 const stageEl = ref<HTMLElement>()
 const sceneEl = ref<HTMLElement>()
-const tip = reactive({ text: '', x: 0, y: 0, on: false })
+const tip = reactive({ text: '', x: 0, y: 0, on: false, left: false })
+const touchLike = () => window.matchMedia('(hover: none)').matches
 
 /* ---------- câmera (viewBox animado) ---------- */
 const HOME = { x: 40, y: 0, w: 1000, h: 850 }
 const vb = reactive({ ...HOME })
 const viewBox = computed(() => `${vb.x.toFixed(1)} ${vb.y.toFixed(1)} ${vb.w.toFixed(1)} ${vb.h.toFixed(1)}`)
 
-function focusOn(obj: ObjectId, drawerPx: number) {
+/**
+ * Zoom no objeto, centralizado na parte do quarto que fica visível:
+ * right = largura da gaveta lateral (px); coverTop = y na página onde começa o painel de baixo (celular).
+ */
+function focusOn(obj: ObjectId, cover: { right?: number; coverTop?: number } = {}) {
   const el = svg.value?.querySelector<SVGGElement>(`[data-obj="${obj}"]`)
   if (!el || !svg.value) return
   stage.focus = obj
+  const r = svg.value.getBoundingClientRect()
+  const top = r.top + window.scrollY
   const b = el.getBBox()
   const w = Math.max(b.width * 2.8, 360)
   const h = w * (HOME.h / HOME.w)
-  const visible = Math.max(0.35, 1 - drawerPx / svg.value.clientWidth)
-  const cx = b.x + b.width / 2 + (w * (1 - visible)) / 2
+  const visX = Math.max(0.35, 1 - (cover.right ?? 0) / r.width)
+  const visY = cover.coverTop == null ? 1 : Math.min(1, Math.max(0.3, (cover.coverTop - top) / r.height))
+  const cx = b.x + b.width / 2
   const cy = b.y + b.height / 2
-  gsap.to(vb, { x: cx - w / 2, y: cy - h / 2, w, h, duration: props.reducedMotion ? 0 : 0.9, ease: 'power3.inOut' })
+  gsap.to(vb, { x: cx - (w * visX) / 2, y: cy - (h * visY) / 2, w, h, duration: props.reducedMotion ? 0 : 0.9, ease: 'power3.inOut' })
 }
 
 function resetCamera() {
@@ -137,10 +145,12 @@ let mx = 0.5
 let my = 0.5
 function onMove(e: MouseEvent) {
   const o = objectFrom(e)
-  tip.on = !!o
-  if (o) {
+  /* no toque não existe "passar o mouse": a dica ficaria presa e podia vazar da tela */
+  tip.on = !!o && !touchLike()
+  if (o && tip.on) {
     tip.text = o.dataset.l ?? ''
-    tip.x = e.clientX + 16
+    tip.left = e.clientX > window.innerWidth * 0.6
+    tip.x = tip.left ? e.clientX - 16 : e.clientX + 16
     tip.y = e.clientY + 16
   }
   const r = stageEl.value!.getBoundingClientRect()
@@ -219,7 +229,7 @@ function onDragMove(e: PointerEvent) {
   if (!drag.on) return
   const dx = e.clientX - start.x
   const dy = e.clientY - start.y
-  if (!drag.moved && Math.hypot(dx, dy) < 6) return
+  if (!drag.moved && (e.pointerType === 'touch' ? Math.abs(dx) : Math.hypot(dx, dy)) < 6) return
   if (!drag.moved) {
     drag.moved = true
     tip.on = false
@@ -228,12 +238,13 @@ function onDragMove(e: PointerEvent) {
   const now = performance.now()
   const dt = Math.max(1, now - last.t)
   vel.yaw = 0.8 * vel.yaw + 0.2 * (((e.clientX - last.x) * PX) / dt) // rad/ms suavizado
-  vel.pitch = 0.8 * vel.pitch + 0.2 * (((e.clientY - last.y) * PX * 0.7) / dt)
+  vel.pitch = e.pointerType === 'touch' ? 0 : 0.8 * vel.pitch + 0.2 * (((e.clientY - last.y) * PX * 0.7) / dt)
   last.x = e.clientX
   last.y = e.clientY
   last.t = now
   /* arrastar pra baixo sobe o olhar (mais chão), como girar uma maquete na mão */
-  setView(rubber('yaw', start.yaw + dx * PX), rubber('pitch', start.pitch + dy * PX * 0.7))
+  const tilt = e.pointerType === 'touch' ? 0 : 1
+  setView(rubber('yaw', start.yaw + dx * PX), rubber('pitch', start.pitch + dy * PX * 0.7 * tilt))
 }
 function onUp(e: PointerEvent) {
   if (!drag.on) return
@@ -374,6 +385,6 @@ defineExpose({ focusOn, resetCamera, lightsOn })
       </svg>
     </div>
     <div class="cursor-light" aria-hidden="true" />
-    <div class="tip" :class="{ on: tip.on }" :style="{ left: `${tip.x}px`, top: `${tip.y}px` }" aria-hidden="true">{{ tip.text }}</div>
+    <div class="tip" :class="{ on: tip.on, left: tip.left }" :style="{ left: `${tip.x}px`, top: `${tip.y}px` }" aria-hidden="true">{{ tip.text }}</div>
   </div>
 </template>

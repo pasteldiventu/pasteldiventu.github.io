@@ -25,6 +25,8 @@ export const en: Content = {
     play: 'Play',
     eject: 'Take the record off',
     hint: 'Click the objects · drag to turn and tilt the room.',
+    expand: 'Expand section',
+    collapse: 'Collapse section',
     tapPlay: 'Tap ▶ to listen',
     hintTouch: 'Tap the objects · drag the room to turn it.',
     menu: 'Sections',
@@ -53,7 +55,7 @@ export const en: Content = {
   discs: {
     metal: { title: 'About me', genre: 'nu-metal · 2000' },
     goth: { title: 'Projects', genre: 'post-punk · 1983' },
-    industrial: { title: 'Experience', genre: 'post-grunge · 2008' },
+    industrial: { title: 'Experience', genre: 'post-grunge · 2001' },
     indie: { title: 'Skills', genre: 'indie · melancholy' },
     lofi: { title: 'Contact', genre: 'lo-fi · golden hour' },
   },

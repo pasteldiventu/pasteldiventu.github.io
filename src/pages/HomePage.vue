@@ -6,6 +6,7 @@ import { useContent } from '@/composables/useContent'
 import { useReducedMotion } from '@/composables/useReducedMotion'
 import { usePageHead } from '@/composables/usePageHead'
 import { sfx } from '@/audio/sfx'
+import { SHEET_TOP, isPhone } from '@/lib/sheet'
 import Room from '@/components/room/Room.vue'
 import AppHeader from '@/components/ui/AppHeader.vue'
 import DiscBar from '@/components/ui/DiscBar.vue'
@@ -31,14 +32,18 @@ const ANCHOR: Partial<Record<SectionId, ObjectId>> = {
   turntable: 'turntable',
 }
 
-function drawerWidth() {
-  return window.innerWidth > 760 ? Math.min(480, window.innerWidth) : 0
+/* o que a seção aberta cobre do quarto: gaveta à direita (desktop) ou painel de baixo (celular) */
+function cover() {
+  if (!isPhone()) return { right: Math.min(480, window.innerWidth) }
+  return { coverTop: window.innerHeight * SHEET_TOP }
 }
 
 function open(section: SectionId, obj?: ObjectId) {
   stage.section = section
   const target = obj ?? ANCHOR[section]
-  if (target) room.value?.focusOn(target, drawerWidth())
+  /* no celular o quarto precisa estar no topo da tela, acima do painel */
+  if (isPhone()) window.scrollTo({ top: 0, behavior: 'smooth' })
+  if (target) room.value?.focusOn(target, cover())
   if (section === 'turntable') bar.value?.focusFirst()
 }
 

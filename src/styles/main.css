@@ -70,6 +70,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
   opacity: 0; transition: opacity .15s; white-space: nowrap;
 }
 .tip.on { opacity: 1; }
+.sheet-handle { display: none; }
+.tip.left { translate: -100% 0; }
+.tip { max-width: calc(100vw - 16px); overflow: hidden; text-overflow: ellipsis; }
 .hint { text-align: center; color: var(--dim); margin: 2px 0 0; font-size: 14px; }
 
 /* objetos clicáveis */
@@ -264,15 +267,37 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
 
 /* ============ responsivo ============ */
 @media (max-width: 760px) {
-  :root { --bar: 118px; }
+  :root { --bar: 100px; }
   .np { display: none; }
-  .tt { width: 112px; height: 98px; }
-  .platter { width: 80px; height: 80px; }
-  .vinyl { width: 76px; height: 76px; }
-  .arm { height: 62px; }
-  .sleeve { width: 84px; height: 84px; }
+  .tt { width: 96px; height: 84px; }
+  .platter { left: 8px; top: 7px; width: 70px; height: 70px; }
+  .vinyl { left: 10px; top: 9px; width: 66px; height: 66px; }
+  .arm { right: 8px; top: 8px; height: 54px; }
+  .sleeve { width: 76px; height: 76px; }
+  .sleeve .s { font-size: 12px; }
+  .sleeve .s small { font-size: 10px; }
   .room { max-height: none; }
-  .drawer { width: 100vw; border-left: 0; border-top: 3px solid var(--acc); }
+  /* painel que sobe de baixo; o quarto continua visível em cima */
+  .drawer {
+    top: var(--sheet-top, 44svh); left: 0; right: 0; width: auto; padding: 40px 18px 24px;
+    border-left: 0; border-top: 3px solid var(--acc); border-radius: 20px 20px 0 0;
+    box-shadow: 0 -12px 30px #000a;
+    transform: translateY(calc(100% + var(--bar) + 20px));
+    transition: transform .45s var(--ease), top .35s var(--ease), background-color 1.5s, border-color 1.5s;
+    overscroll-behavior: contain;
+  }
+  .drawer.on { transform: translateY(max(0px, var(--drag, 0px))); }
+  .drawer.on.full { top: 8px; }
+  .drawer.dragging { transition: background-color 1.5s; }
+  .drawer.on.dragging:not(.full) { top: calc(var(--sheet-top, 44svh) + min(0px, var(--drag, 0px))); transform: translateY(max(0px, var(--drag, 0px))); }
+  .drawer .x { top: 8px; right: 10px; }
+  .sheet-handle {
+    display: grid; place-items: center; position: absolute; top: 0; left: 50%; translate: -50% 0;
+    width: 120px; height: 34px; padding: 0; border: 0; background: none; touch-action: none; cursor: grab;
+  }
+  .sheet-handle span { width: 44px; height: 5px; border-radius: 3px; background: #ffffff55; }
+  /* o zoom da câmera não vaza por cima do cabeçalho */
+  .stage.focused .room { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -284,6 +309,8 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
 .stage.grabbing, .stage.grabbing .obj { cursor: grabbing; }
 .stage.grabbing .obj { filter: none; }
 .stage .room { touch-action: none; }
+/* no toque: arrastar pro lado gira, pra cima/baixo rola a página */
+@media (pointer: coarse) { .stage .room { touch-action: pan-y; } }
 
 /* player do Spotify dentro da barra do toca-discos */
 .np:has(.sp-wrap:not([style*="none"])) { width: clamp(220px, 28vw, 340px); }
@@ -294,7 +321,8 @@ html[data-theme="goth"] .sec h2 { letter-spacing: .02em; }
 @media (max-width: 760px) {
   .np:has(.sp-wrap:not([style*="none"])) { display: block; position: fixed; left: 0; right: 0; bottom: var(--bar); width: auto; z-index: 45; padding: 8px; background: color-mix(in srgb, var(--page) 92%, #000); border-top: 1px solid #ffffff1a; }
   /* a seção aberta termina acima do player, que nunca fica coberto */
-  html:has(.sp-wrap:not([style*="none"])) .drawer { bottom: calc(var(--bar) + 96px); }
+  html:has(.sp-wrap:not([style*="none"])) .drawer { bottom: calc(var(--bar) + 97px); }
+  .np:has(.sp-wrap:not([style*="none"])) .np-row { margin-top: 0; }
   .np:has(.sp-wrap:not([style*="none"])) :is(.np-t, .np-g) { display: none; }
 }
 

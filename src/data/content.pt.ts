@@ -27,6 +27,8 @@ export const pt: Content = {
     play: 'Tocar',
     eject: 'Tirar o disco',
     hint: 'Clique nos objetos · arraste pra girar e inclinar o quarto.',
+    expand: 'Expandir seção',
+    collapse: 'Recolher seção',
     tapPlay: 'Toque no ▶ pra ouvir',
     hintTouch: 'Toque nos objetos · arraste o quarto pra girar.',
     menu: 'Seções',
@@ -55,7 +57,7 @@ export const pt: Content = {
   discs: {
     metal: { title: 'Sobre mim', genre: 'nu-metal · 2000' },
     goth: { title: 'Projetos', genre: 'post-punk · 1983' },
-    industrial: { title: 'Experiência', genre: 'post-grunge · 2008' },
+    industrial: { title: 'Experiência', genre: 'post-grunge · 2001' },
     indie: { title: 'Skills', genre: 'indie · melancolia' },
     lofi: { title: 'Contato', genre: 'lo-fi · fim de tarde' },
   },
