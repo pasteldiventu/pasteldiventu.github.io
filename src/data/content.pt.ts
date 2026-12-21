@@ -2,6 +2,7 @@ import type { Content } from './types'
 
 const LINKEDIN = 'https://www.linkedin.com/in/joao-pedro-oliveira-dev'
 const GITHUB = 'https://github.com/pasteldiventu'
+const INSTAGRAM = 'https://www.instagram.com/jp_om_/'
 
 export const pt: Content = {
   lang: 'pt',
@@ -146,10 +147,11 @@ export const pt: Content = {
     contact: {
       kicker: '1 nova mensagem',
       title: 'Contato',
-      text: 'Aberto a vagas remotas de backend e fullstack, no Brasil ou fora.',
+      text: 'Conecte-se comigo: minhas redes tão aqui embaixo, bora conversar!',
       links: [
         { label: 'LinkedIn', href: LINKEDIN, sub: 'joao-pedro-oliveira-dev' },
         { label: 'GitHub', href: GITHUB, sub: 'pasteldiventu' },
+        { label: 'Instagram', href: INSTAGRAM, sub: '@jp_om_' },
       ],
     },
     ozzy: {

@@ -144,7 +144,7 @@ export const en: Content = {
     contact: {
       kicker: '1 new message',
       title: 'Contact',
-      text: 'Open to remote backend and fullstack roles, in Brazil or abroad.',
+      text: "Let's connect: my socials are right below, come say hi!",
       links: pt.sections.contact.links,
     },
     ozzy: {
